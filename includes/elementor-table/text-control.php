@@ -9,7 +9,9 @@ class XW_Elementor_Table_Text_Control extends Elementor\Base_Data_Control {
     public function get_type() { return self::TYPE; }
 
     public static function format( $value ) {
-        $value = (string) $value;
+        // Match Figma's empty clipboard wrappers, including HTML-escaped copies.
+        $figma_clipboard_span = '~(?:<|&(?:amp;)*lt;)span\s+data-(?:metadata|buffer)\s*=\s*(?:"|\'|&(?:amp;)*(?:quot|#0?39|#34);)(?:<|&(?:amp;)*lt;)!--\((figmeta|figma)\)[A-Za-z0-9+/=\s]*\(/\1\)--(?:>|&(?:amp;)*gt;)(?:"|\'|&(?:amp;)*(?:quot|#0?39|#34);)(?:>|&(?:amp;)*gt;)\s*(?:<|&(?:amp;)*lt;)/span\s*(?:>|&(?:amp;)*gt;)~i';
+        $value = preg_replace( $figma_clipboard_span, '', (string) $value ) ?? (string) $value;
         if ( 0 !== strpos( $value, self::PREFIX ) ) {
             return esc_html( $value );
         }
@@ -30,11 +32,13 @@ class XW_Elementor_Table_Text_Control extends Elementor\Base_Data_Control {
             <# if ( data.show_label !== false ) { #>
                 <span class="elementor-control-title">{{ data.label }}</span>
             <# } #>
-            <div class="xw-table-text-buttons" role="group" aria-label="<?php echo esc_attr( xw_t( 'Formato del texto', 'Text formatting' ) ); ?>">
-                <?php foreach ( $buttons as $command => $button ) : ?>
-                    <button type="button" class="xw-table-text-button" data-format="<?php echo esc_attr( $command ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( $button[0] ); ?>" title="<?php echo esc_attr( $button[0] ); ?>"><?php echo esc_html( $button[1] ); ?></button>
-                <?php endforeach; ?>
-            </div>
+            <# if ( data.show_formatting !== false ) { #>
+                <div class="xw-table-text-buttons" role="group" aria-label="<?php echo esc_attr( xw_t( 'Formato del texto', 'Text formatting' ) ); ?>">
+                    <?php foreach ( $buttons as $command => $button ) : ?>
+                        <button type="button" class="xw-table-text-button" data-format="<?php echo esc_attr( $command ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( $button[0] ); ?>" title="<?php echo esc_attr( $button[0] ); ?>"><?php echo esc_html( $button[1] ); ?></button>
+                    <?php endforeach; ?>
+                </div>
+            <# } #>
             <div class="xw-table-text-input" contenteditable="true" role="textbox" aria-label="{{ data.label }}" aria-multiline="true" style="--xw-text-lines: {{ data.rows || 2 }}"></div>
         </div>
         <?php

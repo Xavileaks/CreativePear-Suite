@@ -2,6 +2,10 @@
     const prefix = 'xw-table-rich-v1:';
     const inlineTags = { B: 'b', STRONG: 'b', I: 'i', EM: 'i', U: 'u' };
 
+    // Figma can include its clipboard data even in the plain-text payload.
+    const figmaClipboardSpan = /(?:<|&(?:amp;)*lt;)span\s+data-(?:metadata|buffer)\s*=\s*(?:"|'|&(?:amp;)*(?:quot|#0?39|#34);)(?:<|&(?:amp;)*lt;)!--\((figmeta|figma)\)[A-Za-z0-9+/=\s]*\(\/\1\)--(?:>|&(?:amp;)*gt;)(?:"|'|&(?:amp;)*(?:quot|#0?39|#34);)(?:>|&(?:amp;)*gt;)\s*(?:<|&(?:amp;)*lt;)\/span\s*(?:>|&(?:amp;)*gt;)/gi;
+    const stripFigmaClipboard = text => text.replace(figmaClipboardSpan, '');
+
     function copyText(source, target) {
         for (const node of source.childNodes) {
             if (node.nodeType === Node.TEXT_NODE) {
@@ -30,6 +34,7 @@
     }
 
     function loadText(value, target) {
+        value = stripFigmaClipboard(value);
         if (!value.startsWith(prefix)) {
             target.textContent = value;
             return;
@@ -47,7 +52,7 @@
     window.xwTableEditorTitle = value => {
         const text = document.createElement('div');
         loadText(String(value ?? ''), text);
-        return window._.escape(plainText(text).trim());
+        return plainText(text).trim();
     };
 
     window.jQuery(window).one('elementor:init', () => {
@@ -74,6 +79,7 @@
             },
 
             onReady() {
+                if (this.model.get('show_formatting') === false) return;
                 this.selectionChanged = () => {
                     const selection = document.getSelection();
                     const field = this.el.querySelector('.xw-table-text-input');
@@ -118,7 +124,18 @@
             pasteText(event) {
                 event.preventDefault();
                 const transfer = event.originalEvent.clipboardData || event.originalEvent.dataTransfer;
-                if (transfer) document.execCommand('insertText', false, transfer.getData('text/plain'));
+                if (!transfer) return;
+
+                const raw = transfer.getData('text/plain');
+                let text = stripFigmaClipboard(raw);
+                if ((!raw || text !== raw) && !text.trim()) {
+                    const template = document.createElement('template');
+                    template.innerHTML = stripFigmaClipboard(transfer.getData('text/html'));
+                    const visible = document.createElement('div');
+                    copyText(template.content, visible);
+                    text = plainText(visible);
+                }
+                if (text) document.execCommand('insertText', false, text);
             },
 
             saveText(event) {

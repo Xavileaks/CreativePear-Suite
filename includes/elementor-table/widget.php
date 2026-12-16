@@ -33,6 +33,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'type' => XW_Elementor_Table_Text_Control::TYPE,
             'label_block' => true,
             'rows' => 1,
+            'show_formatting' => false,
         ) );
         $this->add_responsive_control( 'narrow_layout', array(
             'label' => xw_t( 'Ajuste de la tabla', 'Table layout' ),
@@ -100,7 +101,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'type' => Controls_Manager::REPEATER,
             'fields' => $cell_controls,
             'default' => array_map( static function( $text ) { return array( 'text' => $text ); }, $examples[ $column - 1 ] ?? array() ),
-            'title_field' => '{{ window.xwTableEditorTitle ? window.xwTableEditorTitle(text) : _.escape(text) }}',
+            'title_field' => '{{ window.xwTableEditorTitle ? window.xwTableEditorTitle(text) : text }}',
             'button_text' => xw_t( 'Añadir celda', 'Add cell' ),
             'prevent_empty' => false,
         ) );

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.105
+
+- Corrige el pegado desde Figma en el widget Tabla y limpia los metadatos de Figma de los textos que ya se habían pegado.
+- Los botones de formato aparecen en las cabeceras y las celdas de la tabla.
+
 ## 1.0.104
 
 - Corrige el espacio vacío bajo la tabla en móvil y permite configurar el ajuste de la tabla y los anchos relativos de las columnas por dispositivo.
