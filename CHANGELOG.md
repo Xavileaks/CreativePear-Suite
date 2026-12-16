@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.0.107
+
+- Añade un botón para seleccionar, cambiar o quitar una imagen de la biblioteca de WordPress en cada celda del widget Tabla.
+
 ## 1.0.106
 
 - Corrige los campos vacíos del widget Tabla al volver a abrir una columna en Elementor. El texto y el formato se muestran también antes de guardar.

@@ -34,6 +34,34 @@
     color: var(--e-a-color-txt-active, inherit);
 }
 
+.elementor-control.xw-table-cell-image-setting {
+    display: none;
+}
+
+.xw-table-image-preview:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.xw-table-image-preview img {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--e-a-border-color, #69727d);
+    border-radius: 3px;
+    object-fit: contain;
+}
+
+.xw-table-image-preview .xw-table-image-remove {
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: var(--e-a-color-txt, inherit);
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 .xw-table-text-input {
     min-height: calc(12px + var(--xw-text-lines, 2) * 1.4em);
     max-height: 168px;

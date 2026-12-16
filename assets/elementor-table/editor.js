@@ -67,8 +67,10 @@
                     'compositionend .xw-table-text-input': 'saveText',
                     'paste .xw-table-text-input': 'pasteText',
                     'drop .xw-table-text-input': 'pasteText',
-                    'mousedown .xw-table-text-button': 'keepSelection',
-                    'click .xw-table-text-button': 'formatText'
+                    'mousedown [data-format]': 'keepSelection',
+                    'click [data-format]': 'formatText',
+                    'click .xw-table-image-choose': 'chooseImage',
+                    'click .xw-table-image-remove': 'removeImage'
                 };
             },
 
@@ -79,9 +81,14 @@
                 loadText(String(this.getControlValue() ?? ''), field);
                 this.range = null;
                 this.updateButtons(false);
+                this.updateImage();
             },
 
             onReady() {
+                if (this.model.get('show_image') && !this.imageListening) {
+                    this.listenTo(this.container.settings, 'change:image change:external:image', this.updateImage);
+                    this.imageListening = true;
+                }
                 if (this.model.get('show_formatting') === false || this.selectionChanged) return;
                 this.selectionChanged = () => {
                     const selection = document.getSelection();
@@ -96,11 +103,62 @@
 
             onBeforeDestroy() {
                 document.removeEventListener('selectionchange', this.selectionChanged);
+                this.imageFrame?.remove();
             },
 
             updateButtons(hasSelection) {
-                this.el.querySelectorAll('.xw-table-text-button').forEach(button => {
+                this.el.querySelectorAll('[data-format]').forEach(button => {
                     button.setAttribute('aria-pressed', String(hasSelection && document.queryCommandState(button.dataset.format)));
+                });
+            },
+
+            updateImage() {
+                const button = this.el.querySelector('.xw-table-image-choose');
+                if (!button) return;
+                const image = this.container.settings.get('image');
+                const preview = this.el.querySelector('.xw-table-image-preview');
+                const thumbnail = preview.querySelector('img');
+                const url = image?.url;
+                preview.hidden = !url;
+                if (url) thumbnail.src = url;
+                else thumbnail.removeAttribute('src');
+                const label = url ? button.dataset.replace : button.dataset.add;
+                button.setAttribute('aria-label', label);
+                button.title = label;
+            },
+
+            chooseImage(event) {
+                const button = event.currentTarget;
+                const media = window.wp.media;
+                if (!this.imageFrame) {
+                    this.imageFrame = media({
+                        title: button.dataset.add,
+                        button: { text: button.dataset.insert },
+                        library: { type: 'image' },
+                        multiple: false
+                    });
+                    this.imageFrame.on('open', () => {
+                        const id = this.container.settings.get('image')?.id;
+                        const selection = this.imageFrame.state().get('selection');
+                        selection.reset(id ? [media.attachment(id)] : []);
+                    });
+                    this.imageFrame.on('select', () => {
+                        const image = this.imageFrame.state().get('selection').first()?.toJSON();
+                        if (image?.id && image.url) this.setImage({ id: image.id, url: image.url });
+                    });
+                }
+                this.imageFrame.open();
+            },
+
+            removeImage() {
+                this.setImage({ id: '', url: '' });
+                this.el.querySelector('.xw-table-image-choose')?.focus();
+            },
+
+            setImage(image) {
+                window.$e.run('document/elements/settings', {
+                    container: this.options.container,
+                    settings: { image }
                 });
             },
 

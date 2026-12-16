@@ -33,13 +33,29 @@ class XW_Elementor_Table_Text_Control extends Elementor\Base_Data_Control {
                 <span class="elementor-control-title">{{ data.label }}</span>
             <# } #>
             <# if ( data.show_formatting !== false ) { #>
-                <div class="xw-table-text-buttons" role="group" aria-label="<?php echo esc_attr( xw_t( 'Formato del texto', 'Text formatting' ) ); ?>">
+                <div class="xw-table-text-buttons" role="group" aria-label="<# if ( data.show_image ) { #><?php echo esc_attr( xw_t( 'Herramientas de la celda', 'Cell tools' ) ); ?><# } else { #><?php echo esc_attr( xw_t( 'Formato del texto', 'Text formatting' ) ); ?><# } #>">
                     <?php foreach ( $buttons as $command => $button ) : ?>
                         <button type="button" class="xw-table-text-button" data-format="<?php echo esc_attr( $command ); ?>" aria-pressed="false" aria-label="<?php echo esc_attr( $button[0] ); ?>" title="<?php echo esc_attr( $button[0] ); ?>"><?php echo esc_html( $button[1] ); ?></button>
                     <?php endforeach; ?>
+                    <# if ( data.show_image ) { #>
+                        <button type="button" class="xw-table-text-button xw-table-image-choose"
+                                data-add="<?php echo esc_attr( xw_t( 'Añadir imagen', 'Add image' ) ); ?>"
+                                data-replace="<?php echo esc_attr( xw_t( 'Cambiar imagen', 'Replace image' ) ); ?>"
+                                data-insert="<?php echo esc_attr( xw_t( 'Usar imagen', 'Use image' ) ); ?>"
+                                aria-label="<?php echo esc_attr( xw_t( 'Añadir imagen', 'Add image' ) ); ?>"
+                                title="<?php echo esc_attr( xw_t( 'Añadir imagen', 'Add image' ) ); ?>">
+                            <i class="eicon-image" aria-hidden="true"></i>
+                        </button>
+                    <# } #>
                 </div>
             <# } #>
             <div class="xw-table-text-input" contenteditable="true" role="textbox" aria-label="{{ data.label }}" aria-multiline="true" style="--xw-text-lines: {{ data.rows || 2 }}"></div>
+            <# if ( data.show_image ) { #>
+                <div class="xw-table-image-preview" hidden>
+                    <img alt="">
+                    <button type="button" class="xw-table-image-remove"><?php echo esc_html( xw_t( 'Quitar imagen', 'Remove image' ) ); ?></button>
+                </div>
+            <# } #>
         </div>
         <?php
     }

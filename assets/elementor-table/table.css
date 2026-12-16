@@ -78,6 +78,21 @@
     text-align: var(--xw-table-body-align, var(--xw-column-body-align, start));
 }
 
+.xw-table-cell-image {
+    display: block;
+    line-height: 0;
+}
+
+.xw-table-cell-text + .xw-table-cell-image {
+    margin-block-start: 8px;
+}
+
+.xw-table-frame .xw-table .xw-table-cell-image img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+}
+
 .xw-table-frame .xw-table--striped tbody tr:nth-child(even) td {
     background: var(--xw-table-even-bg, rgba(125, 135, 155, .12));
 }

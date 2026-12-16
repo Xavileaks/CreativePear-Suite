@@ -68,6 +68,15 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'type' => XW_Elementor_Table_Text_Control::TYPE,
             'show_label' => false,
             'rows' => 3,
+            'show_image' => true,
+        ) );
+        $cell->add_control( 'image', array(
+            'type' => Controls_Manager::MEDIA,
+            'media_types' => array( 'image' ),
+            'classes' => 'xw-table-cell-image-setting',
+            'show_label' => false,
+            'dynamic' => array( 'active' => false ),
+            'ai' => array( 'active' => false ),
         ) );
         foreach ( $columns as $column ) {
             $this->register_column( $column, $cell->get_controls() );
@@ -280,7 +289,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
                                 <?php for ( $row = 0; $row < $row_count; ++$row ) : ?>
                                     <tr>
                                         <?php foreach ( $columns as $column => $data ) : ?>
-                                            <td class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php echo XW_Elementor_Table_Text_Control::format( $data['cells'][ $row ]['text'] ?? '' ); ?></td>
+                                            <td class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php $this->render_cell( $data['cells'][ $row ] ?? array() ); ?></td>
                                         <?php endforeach; ?>
                                     </tr>
                                 <?php endfor; ?>
@@ -291,5 +300,27 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             </div>
         </div>
         <?php
+    }
+
+    private function render_cell( $cell ) {
+        $text = XW_Elementor_Table_Text_Control::format( $cell['text'] ?? '' );
+        $image = $cell['image'] ?? array();
+        $id = absint( $image['id'] ?? 0 );
+        $html = $id ? wp_get_attachment_image( $id, 'medium_large' ) : '';
+        if ( ! $html && ! empty( $image['url'] ) ) {
+            $url = esc_url( $image['url'], array( 'http', 'https' ) );
+            if ( $url ) {
+                $html = '<img src="' . $url . '" alt="" loading="lazy" decoding="async">';
+            }
+        }
+
+        if ( ! $html ) {
+            echo $text; // Escaped or restricted to inline formatting by the text control.
+            return;
+        }
+        if ( '' !== trim( wp_strip_all_tags( $text ) ) ) {
+            echo '<span class="xw-table-cell-text">' . $text . '</span>';
+        }
+        echo '<span class="xw-table-cell-image">' . $html . '</span>';
     }
 }
