@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 1.0.106
+
+- Corrige los campos vacíos del widget Tabla al volver a abrir una columna en Elementor. El texto y el formato se muestran también antes de guardar.
+
 ## 1.0.105
 
 - Corrige el pegado desde Figma en el widget Tabla y limpia los metadatos de Figma de los textos que ya se habían pegado.

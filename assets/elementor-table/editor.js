@@ -55,9 +55,11 @@
         return plainText(text).trim();
     };
 
-    window.jQuery(window).one('elementor:init', () => {
+    function registerTextControl() {
         const editor = window.elementor;
-        const BaseData = editor.modules.controls.BaseData;
+        const BaseData = editor?.modules?.controls?.BaseData;
+        if (!BaseData || typeof editor.addControlView !== 'function') return false;
+
         editor.addControlView('xw_table_text', BaseData.extend({
             events() {
                 return {
@@ -72,6 +74,7 @@
 
             applySavedValue() {
                 const field = this.el.querySelector('.xw-table-text-input');
+                if (!field) return;
                 field.replaceChildren();
                 loadText(String(this.getControlValue() ?? ''), field);
                 this.range = null;
@@ -79,11 +82,11 @@
             },
 
             onReady() {
-                if (this.model.get('show_formatting') === false) return;
+                if (this.model.get('show_formatting') === false || this.selectionChanged) return;
                 this.selectionChanged = () => {
                     const selection = document.getSelection();
                     const field = this.el.querySelector('.xw-table-text-input');
-                    if (selection.rangeCount && field.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+                    if (field && selection.rangeCount && field.contains(selection.getRangeAt(0).commonAncestorContainer)) {
                         this.range = selection.getRangeAt(0).cloneRange();
                         this.updateButtons(true);
                     }
@@ -149,5 +152,15 @@
                 if (value !== this.getControlValue()) this.setValue(value);
             }
         }));
-    });
+        return true;
+    }
+
+    // The editor script is a dependency. Register before its panel creates a view.
+    if (!registerTextControl()) {
+        const editorWindow = window.jQuery(window);
+        const editorEvents = 'elementor:loaded.xwTableText elementor:init.xwTableText';
+        editorWindow.on(editorEvents, () => {
+            if (registerTextControl()) editorWindow.off(editorEvents);
+        });
+    }
 })();
