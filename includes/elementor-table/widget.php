@@ -17,6 +17,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
     public function get_categories() { return array( 'xw-suite' ); }
     public function get_keywords() { return array( 'tabla', 'table', 'datos', 'data', 'filas', 'rows', 'columns' ); }
     public function get_style_depends() { return array( 'xw-elementor-table' ); }
+    public function get_script_depends() { return array( 'xw-elementor-table' ); }
 
     protected function register_controls() {
         $columns = range( 1, self::MAX_COLUMNS );
@@ -29,34 +30,42 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         ) );
         $this->add_control( 'caption', array(
             'label' => xw_t( 'Título de la tabla (opcional)', 'Table caption (optional)' ),
-            'type' => Controls_Manager::TEXT,
+            'type' => XW_Elementor_Table_Text_Control::TYPE,
             'label_block' => true,
+            'rows' => 1,
         ) );
-        $this->add_control( 'narrow_layout', array(
-            'label' => xw_t( 'En móvil y espacios estrechos', 'On mobile and in narrow spaces' ),
+        $this->add_responsive_control( 'narrow_layout', array(
+            'label' => xw_t( 'Ajuste de la tabla', 'Table layout' ),
             'type' => Controls_Manager::SELECT,
+            'label_block' => true,
             'options' => array(
+                '' => xw_t( 'Por defecto', 'Default' ),
                 'fit' => xw_t( 'Ajustar al ancho disponible', 'Fit available width' ),
                 'scroll' => xw_t( 'Desplazamiento horizontal', 'Horizontal scroll' ),
             ),
             'default' => 'fit',
+            'selectors_dictionary' => array(
+                'fit' => '0px; --xw-table-overflow-x: clip',
+                'scroll' => 'var(--xw-table-scroll-width, 520px); --xw-table-overflow-x: auto',
+            ),
+            'selectors' => array( '{{WRAPPER}} .xw-table-frame' => '--xw-table-min-width: {{VALUE}};' ),
         ) );
-        $this->add_control( 'scroll_minimum', array(
+        $this->add_responsive_control( 'scroll_minimum', array(
             'label' => xw_t( 'Ancho mínimo al desplazar (px)', 'Minimum scroll width (px)' ),
             'type' => Controls_Manager::NUMBER,
             'min' => 240,
             'max' => 2000,
             'step' => 1,
             'default' => 520,
-            'condition' => array( 'narrow_layout' => 'scroll' ),
-            'selectors' => array( '{{WRAPPER}} .xw-table--scroll' => '--xw-table-min-width: {{VALUE}}px;' ),
+            'selectors' => array( '{{WRAPPER}} .xw-table-frame' => '--xw-table-scroll-width: {{VALUE}}px;' ),
         ) );
         $this->end_controls_section();
 
         $cell = new Repeater();
         $cell->add_control( 'text', array(
             'label' => xw_t( 'Texto de la celda', 'Cell text' ),
-            'type' => Controls_Manager::TEXTAREA,
+            'type' => XW_Elementor_Table_Text_Control::TYPE,
+            'show_label' => false,
             'rows' => 3,
         ) );
         foreach ( $columns as $column ) {
@@ -82,7 +91,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         ) );
         $this->add_control( $key . '_heading', array(
             'label' => xw_t( 'Texto de la cabecera', 'Header text' ),
-            'type' => Controls_Manager::TEXTAREA,
+            'type' => XW_Elementor_Table_Text_Control::TYPE,
             'rows' => 2,
             'default' => $headings[ $column - 1 ] ?? '',
         ) );
@@ -91,11 +100,11 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'type' => Controls_Manager::REPEATER,
             'fields' => $cell_controls,
             'default' => array_map( static function( $text ) { return array( 'text' => $text ); }, $examples[ $column - 1 ] ?? array() ),
-            'title_field' => '{{ text }}',
+            'title_field' => '{{ window.xwTableEditorTitle ? window.xwTableEditorTitle(text) : _.escape(text) }}',
             'button_text' => xw_t( 'Añadir celda', 'Add cell' ),
             'prevent_empty' => false,
         ) );
-        $this->add_control( $key . '_width', array(
+        $this->add_responsive_control( $key . '_width', array(
             'label' => xw_t( 'Ancho relativo', 'Relative width' ),
             'type' => Controls_Manager::NUMBER,
             'min' => 1,
@@ -103,10 +112,16 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'step' => 1,
             'default' => 1 === $column ? 2 : 1,
             'description' => xw_t( 'Un valor de 2 ocupa el doble de espacio que uno de 1.', 'A value of 2 takes twice as much space as 1.' ),
+            'selectors' => array( '{{WRAPPER}} .xw-table-frame' => '--xw-table-weight-' . $column . ': clamp(1, {{VALUE}}, 20);' ),
         ) );
+        // Keep saved alignment overrides as fallbacks for existing columns.
         $selector = '{{WRAPPER}} .xw-table__column-' . $column;
-        $this->add_alignment( $key . '_head_align', xw_t( 'Alineación de la cabecera', 'Header alignment' ), $selector, '--xw-column-head-align' );
-        $this->add_alignment( $key . '_body_align', xw_t( 'Alineación de las celdas', 'Cell alignment' ), $selector, '--xw-column-body-align' );
+        foreach ( array( 'head', 'body' ) as $part ) {
+            $this->add_responsive_control( $key . '_' . $part . '_align', array(
+                'type' => Controls_Manager::HIDDEN,
+                'selectors' => array( $selector => '--xw-column-' . $part . '-align: {{VALUE}};' ),
+            ) );
+        }
         $this->end_controls_section();
     }
 
@@ -224,35 +239,38 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         $count = max( 1, min( self::MAX_COLUMNS, (int) $settings['column_count'] ) );
         $columns = array();
         $row_count = 0;
-        $total_width = 0;
+        $weights = array();
         for ( $column = 1; $column <= $count; ++$column ) {
             $key = 'column_' . $column;
             $cells = array_values( (array) ( $settings[ $key . '_cells' ] ?? array() ) );
-            $width = max( 1, min( 20, (int) ( $settings[ $key . '_width' ] ?? 1 ) ) );
-            $columns[ $column ] = array( 'heading' => (string) ( $settings[ $key . '_heading' ] ?? '' ), 'cells' => $cells, 'width' => $width );
-            $total_width += $width;
+            $width = max( 1, min( 20, (int) ( ( $settings[ $key . '_width' ] ?? '' ) ?: ( 1 === $column ? 2 : 1 ) ) ) );
+            $columns[ $column ] = array( 'heading' => $settings[ $key . '_heading' ] ?? '', 'cells' => $cells );
+            $weights[ $column ] = 'var(--xw-table-weight-' . $column . ', ' . $width . ')';
             $row_count = max( $row_count, count( $cells ) );
         }
 
         $caption = trim( (string) ( $settings['caption'] ?? '' ) );
-        $scroll = 'scroll' === $settings['narrow_layout'];
+        $caption_html = XW_Elementor_Table_Text_Control::format( $caption );
+        $caption_text = trim( wp_strip_all_tags( str_replace( '<br>', ' ', $caption_html ) ) );
+        $scroll = 'scroll' === ( $settings['narrow_layout'] ?? 'fit' );
+        $scroll_width = max( 240, min( 2000, (int) ( ( $settings['scroll_minimum'] ?? '' ) ?: 520 ) ) );
         $striped = 'yes' === $settings['striped'];
         $grid = in_array( $settings['grid_lines'], array( 'rows', 'columns', 'both' ), true ) ? $settings['grid_lines'] : 'none';
         ?>
         <div class="xw-table-layout">
-            <div class="xw-table-frame<?php echo $scroll ? ' xw-table--scroll' : ''; ?>">
-                <div class="xw-table-overflow"<?php if ( $scroll ) : ?> tabindex="0" role="region" aria-label="<?php echo esc_attr( $caption ?: xw_t( 'Tabla con desplazamiento horizontal', 'Horizontally scrollable table' ) ); ?>"<?php endif; ?>>
+            <div class="xw-table-frame<?php echo $scroll ? ' xw-table--scroll' : ''; ?>" style="--xw-table-scroll-default: <?php echo esc_attr( (string) $scroll_width ); ?>px">
+                <div class="xw-table-overflow" data-scroll-label="<?php echo esc_attr( $caption_text ?: xw_t( 'Tabla con desplazamiento horizontal', 'Horizontally scrollable table' ) ); ?>">
                     <table class="xw-table xw-table--grid-<?php echo esc_attr( $grid ); ?><?php echo $striped ? ' xw-table--striped' : ''; ?>">
-                        <?php if ( '' !== $caption ) : ?><caption><?php echo esc_html( $caption ); ?></caption><?php endif; ?>
+                        <?php if ( '' !== $caption_text ) : ?><caption><?php echo $caption_html; // Escaped or restricted to inline formatting by the text control. ?></caption><?php endif; ?>
                         <colgroup>
-                            <?php foreach ( $columns as $data ) : ?>
-                                <col style="width:<?php echo esc_attr( number_format( $data['width'] * 100 / $total_width, 4, '.', '' ) ); ?>%">
+                            <?php foreach ( $weights as $weight ) : ?>
+                                <col style="width: <?php echo esc_attr( 'calc(100% * ' . $weight . ' / (' . implode( ' + ', $weights ) . '))' ); ?>">
                             <?php endforeach; ?>
                         </colgroup>
                         <thead>
                             <tr>
                                 <?php foreach ( $columns as $column => $data ) : ?>
-                                    <th scope="col" class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php echo esc_html( $data['heading'] ); ?></th>
+                                    <th scope="col" class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php echo XW_Elementor_Table_Text_Control::format( $data['heading'] ); ?></th>
                                 <?php endforeach; ?>
                             </tr>
                         </thead>
@@ -261,7 +279,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
                                 <?php for ( $row = 0; $row < $row_count; ++$row ) : ?>
                                     <tr>
                                         <?php foreach ( $columns as $column => $data ) : ?>
-                                            <td class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php echo esc_html( $data['cells'][ $row ]['text'] ?? '' ); ?></td>
+                                            <td class="xw-table__column-<?php echo esc_attr( (string) $column ); ?>"><?php echo XW_Elementor_Table_Text_Control::format( $data['cells'][ $row ]['text'] ?? '' ); ?></td>
                                         <?php endforeach; ?>
                                     </tr>
                                 <?php endfor; ?>

@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.104
+
+- Corrige el espacio vacío bajo la tabla en móvil y permite configurar el ajuste de la tabla y los anchos relativos de las columnas por dispositivo.
+- Añade negrita, cursiva y subrayado al título, las cabeceras y las celdas. La alineación se edita desde Estilo.
+
 ## 1.0.103
 
 - Añade el widget Tabla para Elementor, con celdas que se añaden por columna, estilos de cabecera y filas, bordes y ajuste de ancho o desplazamiento horizontal en móvil.

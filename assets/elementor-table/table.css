@@ -1,8 +1,8 @@
 .xw-table-layout {
     display: flex;
+    align-items: flex-start;
     justify-content: var(--xw-table-justify, center);
     min-width: 0;
-    container: xw-table / inline-size;
 }
 
 .xw-table-frame {
@@ -16,7 +16,8 @@
 }
 
 .xw-table-overflow {
-    overflow: auto;
+    overflow-x: var(--xw-table-overflow-x, var(--xw-table-fallback-overflow, clip));
+    overflow-y: clip;
 }
 
 .xw-table-overflow:focus-visible {
@@ -26,6 +27,7 @@
 
 .xw-table-frame .xw-table {
     width: 100%;
+    min-width: var(--xw-table-min-width, var(--xw-table-fallback-min, 0px));
     max-width: none;
     margin: 0;
     table-layout: fixed;
@@ -35,8 +37,9 @@
     background: transparent;
 }
 
-.xw-table--scroll .xw-table {
-    min-width: var(--xw-table-min-width, 520px);
+.xw-table--scroll {
+    --xw-table-fallback-min: var(--xw-table-scroll-width, var(--xw-table-scroll-default, 520px));
+    --xw-table-fallback-overflow: auto;
 }
 
 .xw-table-frame .xw-table caption {
@@ -44,6 +47,7 @@
     caption-side: top;
     text-align: start;
     font-weight: 600;
+    white-space: pre-line;
     overflow-wrap: anywhere;
 }
 
@@ -65,13 +69,13 @@
     background: var(--xw-table-heading-bg, #fff);
     color: #162339;
     font-weight: 700;
-    text-align: var(--xw-column-head-align, var(--xw-table-heading-align, start));
+    text-align: var(--xw-table-heading-align, var(--xw-column-head-align, start));
 }
 
 .xw-table-frame .xw-table tbody td {
     background: var(--xw-table-row-bg, transparent);
     color: inherit;
-    text-align: var(--xw-column-body-align, var(--xw-table-body-align, start));
+    text-align: var(--xw-table-body-align, var(--xw-column-body-align, start));
 }
 
 .xw-table-frame .xw-table--striped tbody tr:nth-child(even) td {
@@ -86,7 +90,7 @@
     border-block-start: var(--xw-table-line-width, 1px) var(--xw-table-line-style, solid) var(--xw-table-line-color, #d5dbe4);
 }
 
-@container xw-table (max-width: 480px) {
+@media (max-width: 480px) {
     .xw-table-frame .xw-table th,
     .xw-table-frame .xw-table td {
         padding: 10px 8px;
