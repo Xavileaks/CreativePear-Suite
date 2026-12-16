@@ -31,6 +31,13 @@ add_action( 'elementor/editor/after_enqueue_scripts', static function() {
     wp_enqueue_media();
     $file = 'assets/elementor-table/editor.js';
     wp_enqueue_script( 'xw-elementor-table-editor', plugin_dir_url( XW_FUNCTIONS_FILE ) . $file, array( 'elementor-editor', 'media-editor' ), filemtime( plugin_dir_path( XW_FUNCTIONS_FILE ) . $file ), true );
+
+    $file = 'assets/elementor-table/column-order.js';
+    wp_enqueue_script( 'xw-elementor-table-order', plugin_dir_url( XW_FUNCTIONS_FILE ) . $file, array( 'elementor-editor' ), filemtime( plugin_dir_path( XW_FUNCTIONS_FILE ) . $file ), true );
+    wp_localize_script( 'xw-elementor-table-order', 'xwTableColumnOrder', array(
+        'move' => xw_t( 'Mover %s', 'Move %s' ),
+        'hint' => xw_t( 'Arrastra o usa las flechas arriba y abajo', 'Drag or use the up and down arrow keys' ),
+    ) );
 } );
 
 add_action( 'elementor/editor/after_enqueue_styles', static function() {

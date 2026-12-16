@@ -2,8 +2,10 @@
 
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Border;
+use Elementor\Group_Control_Box_Shadow;
 use Elementor\Group_Control_Typography;
 use Elementor\Repeater;
+use Elementor\Utils;
 use Elementor\Widget_Base;
 
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -19,6 +21,21 @@ class XW_Elementor_Table_Widget extends Widget_Base {
     public function get_style_depends() { return array( 'xw-elementor-table' ); }
     public function get_script_depends() { return array( 'xw-elementor-table' ); }
 
+    protected function get_initial_config() {
+        $config = parent::get_initial_config();
+        // Seed new widgets from the panel without changing the defaults used by saved tables.
+        $cell = static function( $text ) {
+            return array( '_id' => Utils::generate_random_string(), 'text' => $text );
+        };
+        $config['custom']['settings'] = array(
+            'column_1_heading' => 'Lorem ipsum',
+            'column_2_heading' => 'Dolor sit amet',
+            'column_1_cells' => array_map( $cell, array( 'Lorem ipsum dolor sit amet', 'Consectetur adipiscing elit', 'Sed do eiusmod tempor', 'Ut enim ad minim veniam' ) ),
+            'column_2_cells' => array_map( $cell, array( 'Amet consectetur', 'Adipiscing elit', 'Tempor incididunt', 'Magna aliqua' ) ),
+        );
+        return $config;
+    }
+
     protected function register_controls() {
         $columns = range( 1, self::MAX_COLUMNS );
         $this->start_controls_section( 'table_content', array( 'label' => $this->get_title() ) );
@@ -28,6 +45,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
             'options' => array_combine( $columns, $columns ),
             'default' => '2',
         ) );
+        $this->add_control( 'column_order', array( 'type' => Controls_Manager::HIDDEN ) );
         $this->add_control( 'caption', array(
             'label' => xw_t( 'Título de la tabla (opcional)', 'Table caption (optional)' ),
             'type' => XW_Elementor_Table_Text_Control::TYPE,
@@ -86,6 +104,7 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         $this->register_text_style( 'heading', xw_t( 'Cabecera', 'Header' ), 'th' );
         $this->register_text_style( 'body', xw_t( 'Filas', 'Rows' ), 'td' );
         $this->register_grid_style();
+        $this->register_image_style();
     }
 
     private function register_column( $column, $cell_controls ) {
@@ -242,6 +261,57 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         $this->end_controls_section();
     }
 
+    private function register_image_style() {
+        $image = '{{WRAPPER}} .xw-table-frame .xw-table .xw-table-cell-image img';
+        $this->start_controls_section( 'images_style', array(
+            'label' => xw_t( 'Imágenes', 'Images' ),
+            'tab' => Controls_Manager::TAB_STYLE,
+        ) );
+        $this->add_responsive_control( 'image_width', array(
+            'label' => xw_t( 'Ancho', 'Width' ),
+            'type' => Controls_Manager::SLIDER,
+            'size_units' => array( 'px', '%' ),
+            'range' => array( 'px' => array( 'min' => 1, 'max' => 1200 ), '%' => array( 'min' => 1, 'max' => 100 ) ),
+            'selectors' => array( $image => 'width: {{SIZE}}{{UNIT}};' ),
+        ) );
+        $this->add_responsive_control( 'image_height', array(
+            'label' => xw_t( 'Alto', 'Height' ),
+            'type' => Controls_Manager::SLIDER,
+            'size_units' => array( 'px' ),
+            'range' => array( 'px' => array( 'min' => 1, 'max' => 1200 ) ),
+            'selectors' => array( $image => 'height: {{SIZE}}{{UNIT}};' ),
+        ) );
+        $this->add_responsive_control( 'image_fit', array(
+            'label' => xw_t( 'Ajuste de imagen (object-fit)', 'Image fit (object-fit)' ),
+            'type' => Controls_Manager::SELECT,
+            'options' => array(
+                '' => xw_t( 'Por defecto', 'Default' ),
+                'contain' => xw_t( 'Mostrar completa', 'Contain' ),
+                'cover' => xw_t( 'Cubrir', 'Cover' ),
+                'fill' => xw_t( 'Estirar', 'Fill' ),
+                'scale-down' => xw_t( 'Reducir si hace falta', 'Scale down' ),
+                'none' => xw_t( 'Tamaño original', 'None' ),
+            ),
+            'selectors' => array( $image => 'object-fit: {{VALUE}};' ),
+        ) );
+        $this->add_responsive_control( 'image_gap', array(
+            'label' => xw_t( 'Separación del texto', 'Space from text' ),
+            'type' => Controls_Manager::SLIDER,
+            'size_units' => array( 'px' ),
+            'range' => array( 'px' => array( 'min' => 0, 'max' => 80 ) ),
+            'selectors' => array( '{{WRAPPER}} .xw-table-cell-text + .xw-table-cell-image' => 'margin-block-start: {{SIZE}}{{UNIT}};' ),
+        ) );
+        $this->add_group_control( Group_Control_Border::get_type(), array( 'name' => 'image_border', 'selector' => $image ) );
+        $this->add_responsive_control( 'image_radius', array(
+            'label' => xw_t( 'Radio del borde', 'Border radius' ),
+            'type' => Controls_Manager::DIMENSIONS,
+            'size_units' => array( 'px', '%' ),
+            'selectors' => array( $image => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}};' ),
+        ) );
+        $this->add_group_control( Group_Control_Box_Shadow::get_type(), array( 'name' => 'image_shadow', 'selector' => $image ) );
+        $this->end_controls_section();
+    }
+
     protected function render() {
         if ( ! xw_feature_enabled( 'elementor_table' ) ) { return; }
 
@@ -250,7 +320,11 @@ class XW_Elementor_Table_Widget extends Widget_Base {
         $columns = array();
         $row_count = 0;
         $weights = array();
-        for ( $column = 1; $column <= $count; ++$column ) {
+        $visible_columns = range( 1, $count );
+        $saved_order = explode( ',', (string) ( $settings['column_order'] ?? '' ) );
+        $ordered_columns = array_unique( array_merge( array_intersect( $saved_order, $visible_columns ), $visible_columns ) );
+        foreach ( $ordered_columns as $column ) {
+            $column = (int) $column;
             $key = 'column_' . $column;
             $cells = array_values( (array) ( $settings[ $key . '_cells' ] ?? array() ) );
             $width = max( 1, min( 20, (int) ( ( $settings[ $key . '_width' ] ?? '' ) ?: ( 1 === $column ? 2 : 1 ) ) ) );

@@ -81,3 +81,44 @@
     outline: 1px solid var(--e-a-color-txt-active, currentColor);
     outline-offset: -1px;
 }
+
+.xw-table-column-section {
+    position: relative;
+}
+
+.xw-table-column-section .xw-table-column-grip:not([hidden]) {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-start: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--e-a-color-txt, inherit);
+    cursor: grab;
+}
+
+.xw-table-column-section .xw-table-column-grip:hover,
+.xw-table-column-section .xw-table-column-grip:focus-visible {
+    border-color: var(--e-a-border-color, #69727d);
+    background: var(--e-a-bg-active, transparent);
+}
+
+.xw-table-column-section .xw-table-column-grip:active {
+    cursor: grabbing;
+}
+
+.xw-table-column-section.xw-table-drop-before,
+.xw-table-column-section.xw-table-drop-after {
+    --xw-table-drop-edge: inset 0 2px var(--e-a-color-accent, #c36);
+    box-shadow: var(--xw-table-drop-edge);
+}
+
+.xw-table-column-section.xw-table-drop-after {
+    --xw-table-drop-edge: inset 0 -2px var(--e-a-color-accent, #c36);
+}

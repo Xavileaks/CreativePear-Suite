@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## 1.0.108
+
+- Permite reordenar las columnas de la tabla desde el panel de Elementor arrastrando el tirador o usando las flechas del teclado.
+- Añade estilos globales para las imágenes de cada tabla, con ancho, alto, ajuste, bordes y sombra.
+- Las tablas nuevas empiezan con Lorem ipsum en las cabeceras y celdas de ejemplo.
+
 ## 1.0.107
 
 - Añade un botón para seleccionar, cambiar o quitar una imagen de la biblioteca de WordPress en cada celda del widget Tabla.

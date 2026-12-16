@@ -89,8 +89,10 @@
 
 .xw-table-frame .xw-table .xw-table-cell-image img {
     display: inline-block;
+    box-sizing: border-box;
     max-width: 100%;
     height: auto;
+    object-fit: contain;
 }
 
 .xw-table-frame .xw-table--striped tbody tr:nth-child(even) td {
