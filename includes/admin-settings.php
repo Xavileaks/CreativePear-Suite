@@ -97,6 +97,10 @@ function xw_get_feature_definitions() {
             'description' => xw_t( 'Da estilo a la confirmación de Email 2 ya configurado en Elementor, con un mensaje breve editable.', 'Styles the confirmation from Email 2 already configured in Elementor, with an editable short message.' ),
             'settings'    => true,
         ),
+        'elementor_table' => array(
+            'title'       => xw_t( 'Tabla', 'Table' ),
+            'description' => xw_t( 'Añade un widget de Elementor para crear tablas con cabeceras, filas alternas y opciones para móvil.', 'Adds an Elementor widget for tables with headers, alternating rows, and mobile layout options.' ),
+        ),
         'elementor_wishlist' => array(
             'title'       => 'Wishlist',
             'description' => xw_t( 'Añade tres widgets a Elementor: tabla de deseos, icono con contador y botón para guardar productos.', 'Adds three Elementor widgets: wishlist table, counter icon, and save-product button.' ),
@@ -244,7 +248,7 @@ function xw_get_feature_groups() {
             'features'    => array(
                 'elementor_email_admin_style',
                 'elementor_email_customer_style',
-                'elementor_wishlist',
+                'elementor_table',
                 'elementor_messages',
                 'elementor_phone_mask',
                 'elementor_date_input',
@@ -260,6 +264,7 @@ function xw_get_feature_groups() {
             'features'    => array(
                 'woocommerce_product_savings',
                 'woocommerce_product_price',
+                'elementor_wishlist',
                 'woocommerce_smart_filter',
                 'woocommerce_quantity_buttons',
                 'woocommerce_orders_menu',

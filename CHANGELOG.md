@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 1.0.103
+
+- Añade el widget Tabla para Elementor, con celdas que se añaden por columna, estilos de cabecera y filas, bordes y ajuste de ancho o desplazamiento horizontal en móvil.
+- Mueve la caja Wishlist a la sección WooCommerce del panel de la suite.
+
 ## 1.0.102
 
 - El color global y la barra de desplazamiento se controlan únicamente desde sus campos. Los campos vacíos conservan los estilos del sitio y el ancho de 0 px sigue ocultando la barra.
